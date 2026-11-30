@@ -1,1 +1,442 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The December Reset | The Becoming Collective</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f5f2eb;
+  color: #354333;
+  font-family: system-ui, sans-serif;
+}
+main {
+  max-width: 520px;
+  margin: auto;
+  padding: 16px;
+}
+header {
+  text-align: center;
+  background: #e9e8df;
+  padding: 32px 15px;
+  border-radius: 20px;
+}
+.brand {
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: normal;
+  margin: 15px 0;
+}
+h2 { margin: 8px 0; }
+.subtitle {
+  font-style: italic;
+  color: #697461;
+}
+.card {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 16px;
+  box-shadow: 0 3px 14px #35433309;
+}
+.small {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #697461;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.big {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 6px 0;
+}
+.progress {
+  height: 10px;
+  background: #e9e8df;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+#fill {
+  height: 100%;
+  width: 0;
+  background: #839477;
+  transition: width .2s;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 14px;
+}
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+.day {
+  min-height: 44px;
+  background: #f5f2eb;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: #354333;
+}
+.day.complete { background: #dce8d5; }
+.day.selected {
+  background: #697d5d;
+  color: white;
+  border-color: #354333;
+}
+.habit {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 12px;
+  border: 1px solid #e2e2d9;
+  border-radius: 12px;
+  margin: 10px 0;
+  min-height: 60px;
+}
+input[type=checkbox] {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  accent-color: #697d5d;
+}
+.navigation {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+.nav {
+  flex: 1;
+  padding: 12px 6px;
+  border: 1px solid #839477;
+  border-radius: 10px;
+  background: white;
+  color: #354333;
+}
+button:disabled { opacity: .4; }
+textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px;
+  border: 1px solid #d7dbd0;
+  border-radius: 10px;
+  background: #faf9f6;
+}
+.share {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  background: #697d5d;
+  border: 0;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#encouragement, #status {
+  font-size: 13px;
+  text-align: center;
+  color: #526548;
+}
+footer {
+  text-align: center;
+  font-family: Georgia, serif;
+  font-style: italic;
+  padding: 25px 10px;
+  color: #697461;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="brand">THE BECOMING COLLECTIVE</div>
+  <h1>The December Reset</h1>
+  <div class="subtitle">
+    31 days. One community. A stronger you.
+  </div>
+  <p class="small">DECEMBER 1–31, 2026</p>
+</header>
+
+<section class="card">
+  <div class="stats">
+    <div>
+      <div class="small">MONTHLY PROGRESS</div>
+      <div class="big" id="percent">0%</div>
+    </div>
+    <div>
+      <div class="small">HABITS COMPLETED</div>
+      <div class="big" id="total">0/155</div>
+    </div>
+  </div>
+  <div class="progress"><div id="fill"></div></div>
+</section>
+
+<section class="card">
+  <div class="small">SELECT YOUR DAY</div>
+  <div class="calendar" id="calendar"></div>
+</section>
+
+<section class="card">
+  <div class="small" id="weekLabel"></div>
+  <h2 id="dateLabel">December 1</h2>
+  <p id="dailyTotal">0/5 habits completed</p>
+  <div id="habits"></div>
+  <p id="encouragement"></p>
+  <div class="navigation">
+    <button class="nav" id="previous">Previous day</button>
+    <button class="nav" id="next">Next day</button>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Weekly Reflection</h3>
+  <p class="small" id="reflectionLabel"></p>
+  <p>What went well? What challenged me?
+  What is my focus moving forward?</p>
+  <textarea id="reflection"
+    placeholder="Reflect on your week..."></textarea>
+  <button class="share" id="share">
+    Share Weekly Results
+  </button>
+  <p id="status" role="status"></p>
+  <textarea id="report" readonly hidden
+    aria-label="Weekly results"></textarea>
+  <p class="small">
+    Share your results with your challenge
+    organizer through Messenger.
+  </p>
+</section>
+
+<footer>
+  Progress over perfection.<br>
+  Consistency over excuses.<br>
+  Become who you want to be.
+  <p style="font-family:system-ui;font-size:11px">
+    Your progress is saved in this browser.
+    Use the same device and browser each day.
+  </p>
+</footer>
+
+</main>
+
+<script>
+const habits = [
+  "30 minutes of movement",
+  "Reach my personal water goal",
+  "One nourishing, protein-focused meal",
+  "10 minutes of mindset work",
+  "One intentional act of kindness"
+];
+
+const weeks = [
+  [1,6], [7,13], [14,20], [21,27], [28,31]
+];
+
+const key = "becoming-december-reset-2026";
+const el = id => document.getElementById(id);
+
+let data = { checks: {}, reflections: {} };
+
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && saved.checks && saved.reflections) {
+    data = saved;
+  }
+} catch (error) {}
+
+const today = new Date();
+let selected = today.getFullYear() === 2026 &&
+  today.getMonth() === 11 ? today.getDate() : 1;
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (error) {
+    el("status").textContent =
+      "Progress could not be saved in this browser.";
+  }
+}
+
+function countDay(day) {
+  return habits.filter((h,i) =>
+    data.checks[day + "-" + i]).length;
+}
+
+function weekIndex() {
+  return weeks.findIndex(w =>
+    selected >= w[0] && selected <= w[1]);
+}
+
+function update() {
+  let total = 0;
+
+  for (let d = 1; d <= 31; d++) {
+    total += countDay(d);
+    const button = el("day-" + d);
+    button.classList.toggle("complete", countDay(d) === 5);
+    button.classList.toggle("selected", d === selected);
+    button.setAttribute("aria-pressed", d === selected);
+  }
+
+  const percent = Math.round(total / 155 * 100);
+  el("percent").textContent = percent + "%";
+  el("total").textContent = total + "/155";
+  el("fill").style.width = percent + "%";
+
+  const daily = countDay(selected);
+  el("dailyTotal").textContent =
+    daily + "/5 habits completed";
+
+  el("encouragement").textContent = daily === 5
+    ? "You showed up for yourself today! 🤎" : "";
+}
+
+function renderDay() {
+  const week = weekIndex();
+
+  el("weekLabel").textContent = "WEEK " + (week + 1);
+  el("dateLabel").textContent = "December " + selected;
+  el("habits").replaceChildren();
+
+  habits.forEach((habit, i) => {
+    const label = document.createElement("label");
+    label.className = "habit";
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+
+    const habitKey = selected + "-" + i;
+    input.checked = !!data.checks[habitKey];
+
+    input.addEventListener("change", () => {
+      data.checks[habitKey] = input.checked;
+      save();
+      update();
+    });
+
+    const text = document.createElement("span");
+    text.textContent = habit;
+    label.append(input, text);
+    el("habits").appendChild(label);
+  });
+
+  el("reflectionLabel").textContent =
+    "WEEK " + (week + 1) + " • DEC " +
+    weeks[week][0] + "–" + weeks[week][1];
+
+  el("reflection").value = data.reflections[week] || "";
+  el("previous").disabled = selected === 1;
+  el("next").disabled = selected === 31;
+  el("report").hidden = true;
+  el("status").textContent = "";
+
+  update();
+}
+
+for (let d = 1; d <= 31; d++) {
+  const button = document.createElement("button");
+  button.id = "day-" + d;
+  button.className = "day";
+  button.textContent = d;
+  button.setAttribute("aria-label", "December " + d);
+
+  button.onclick = () => {
+    selected = d;
+    renderDay();
+  };
+
+  el("calendar").appendChild(button);
+}
+
+el("previous").onclick = () => {
+  if (selected > 1) {
+    selected--;
+    renderDay();
+  }
+};
+
+el("next").onclick = () => {
+  if (selected < 31) {
+    selected++;
+    renderDay();
+  }
+};
+
+el("reflection").oninput = () => {
+  data.reflections[weekIndex()] = el("reflection").value;
+  save();
+};
+
+el("share").onclick = async () => {
+  const week = weekIndex();
+  const [start, end] = weeks[week];
+  const length = end - start + 1;
+  let total = 0;
+
+  const results = habits.map((habit,i) => {
+    let n = 0;
+
+    for (let d = start; d <= end; d++) {
+      if (data.checks[d + "-" + i]) n++;
+    }
+
+    total += n;
+    return habit + ": " + n + "/" + length;
+  });
+
+  const report =
+    "THE BECOMING COLLECTIVE\n" +
+    "The December Reset | Week " + (week + 1) +
+    "\nDecember " + start + "–" + end +
+    "\n\n" + total + "/" + (length * 5) +
+    " habits completed (" +
+    Math.round(total / (length * 5) * 100) + "%)\n\n" +
+    results.join("\n") +
+    "\n\nMy weekly reflection:\n" +
+    (data.reflections[week] || "Not entered") +
+    "\n\nProgress over perfection! 🤎";
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "My December Reset",
+        text: report
+      });
+      el("status").textContent = "Share action completed.";
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(report);
+    el("status").textContent =
+      "Copied! Paste your results into Messenger.";
+  } catch (error) {
+    el("report").hidden = false;
+    el("report").value = report;
+    el("report").select();
+    el("status").textContent =
+      "Select and copy the results below.";
+  }
+};
+
+renderDay();
+</script>
+</body>
+</html>
+
